@@ -2,57 +2,57 @@ import { autorModel } from "../models/Autores.js";
 
 class AutorController {
 
-    static async listarAutores(req, res) {
+    static async listarAutores(req, res, next) {
         try {
             const listaAutores = await autorModel.find();
             res.status(200).json({ listaAutores });
         } catch (error) {
-            res.status(500).json({ message: `Erro na busca dos autores - ${error.message}` });
+            next(error);
         }
     }
 
-    static async listarAutor(req, res) {
+    static async listarAutor(req, res, next) {
         try {
             const id = req.params.id;
             const autor = await autorModel.findById(id);
-            res.status(200).json({ autor });
+
+            if (autor !== null) {
+                res.status(200).json({ autor });
+            } else {
+                res.status(404).send({ message: "Id de Autor não encontrado" });
+            }
         } catch (error) {
-            res.status(500).json({ message: `Erro na busca do autor - ${error.message}` });
+            next(error);
         }
     }
 
-    static async criarAutor (req, res) {
+    static async criarAutor(req, res, next) {
         try {
             const autorCriado = await autorModel.create(req.body);
             res.status(201).json({ message: "Autor criado com sucesso!", autor: autorCriado });
         } catch (error) {
-            res.status(500).json({ message: `Erro na criação do autor - ${error.message}` });
+            next(error);
+        }
+    }
+    static async atualizarAutor(req, res, next) {
+        try {
+            const id = req.params.id;
+            await autorModel.findByIdAndUpdate(id, req.body);
+            res.status(200).json({ message: "autor atualizado com sucesso" });
+        } catch (error) {
+            next(error);
         }
     }
 
-      static async atualizarAutor(req, res) {
+    static async exclusãoAutor(req, res, next) {
         try {
-          const id = req.params.id;
-          await autorModel.findByIdAndUpdate(id, req.body);
-          res.status(200).json({ message: "livro atualizado com sucesso" });
+            const id = req.params.id;
+            await autorModel.findByIdAndDelete(id);
+            res.status(200).json({ message: "autor excluído com sucesso!" });
         } catch (error) {
-          res
-            .status(500)
-            .json({ message: `${error.message} - falha na atualização do livro!` });
+            next(error);
         }
-      }
-    
-        static async exclusãoAutor(req, res) {
-        try {
-          const id = req.params.id;
-          await autorModel.findByIdAndDelete(id);
-          res.status(200).json({ message: "livro excluído com sucesso!" });
-        } catch (error) {
-          res
-            .status(500)
-            .json({ message: `${error.message} - falha na exclusão do livro!` });
-        }
-      }
+    }
 }
 
 export default AutorController;

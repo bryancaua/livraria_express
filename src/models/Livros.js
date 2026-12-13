@@ -1,3 +1,4 @@
+/* eslint-disable no-dupe-keys */
 import mongoose from "mongoose";
 import { autorSchema } from "./Autores.js";
 

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import mongoose, { Schema, version } from "mongoose";
 
 const autorSchema = new mongoose.Schema({
@@ -8,4 +9,4 @@ const autorSchema = new mongoose.Schema({
 
 const autorModel = mongoose.model("autores", autorSchema);
 
-export { autorModel, autorSchema };
+export { autorModel, autorSchema }; 
