@@ -1,10 +1,11 @@
-import { autorModel } from "../models/Autores.js";
 import livroModel from "../models/Livros.js";
 
 class LivroController {
   static async listarLivros(req, res, next) {
     try {
-      const listaLivros = await livroModel.find({});
+      const listaLivros = await livroModel.find({})
+      .populate('autor', 'nome nacionalidade') 
+      .exec();;
       res.status(200).json({ listaLivros });
     } catch (error) {
       next(error);
@@ -27,14 +28,13 @@ class LivroController {
   }
 
   static async criarLivro(req, res, next) {
-    const novoLivro = req.body;
-
     try {
-      const autorEncontrado = await autorModel.findById(novoLivro.autor);
-      const livroCompleto = { ...novoLivro, autor: { ...autorEncontrado._doc } };
-      const livroCriado = await livroModel.create(livroCompleto);
-      res.status(201).json({ message: "Novo livro criado:", livro: livroCriado });
-    } catch (error) {
+      let livro = new livroModel(req.body);
+      const livroResultado = await livro.save();
+
+      res.status(201).send(livroResultado.toJSON());
+    }
+    catch (error) {
       next(error);
     }
   }
