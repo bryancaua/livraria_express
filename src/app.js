@@ -2,6 +2,7 @@ import express from "express";
 import connectDataBase from "./config/dbConnect.js";
 import routes from "./Routes/index.js";
 import manipuladorDeErros from "./middlewares/manipuladorDeErros.js";
+import manipulador404 from "./middlewares/manipulador404.js";
 
 const connection = await connectDataBase();
 
@@ -21,6 +22,8 @@ app.get("/livros", (req, res, next) => {
 });
 
 routes(app);
+
+app.use(manipulador404);
 
 app.use(manipuladorDeErros);
 

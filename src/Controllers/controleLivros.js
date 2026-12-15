@@ -5,7 +5,8 @@ class LivroController {
     try {
       const listaLivros = await livroModel.find({})
       .populate('autor', 'nome nacionalidade') 
-      .exec();;
+      .exec();
+      
       res.status(200).json({ listaLivros });
     } catch (error) {
       next(error);
@@ -32,7 +33,7 @@ class LivroController {
       let livro = new livroModel(req.body);
       const livroResultado = await livro.save();
 
-      res.status(201).send(livroResultado.toJSON());
+      res.status(201).send(livroResultado);
     }
     catch (error) {
       next(error);

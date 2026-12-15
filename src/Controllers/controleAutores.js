@@ -1,3 +1,4 @@
+import NaoEncontrado from "../errors/NaoEncontrado.js";
 import { autorModel } from "../models/Autores.js";
 
 class AutorController {
@@ -19,7 +20,7 @@ class AutorController {
             if (autor !== null) {
                 res.status(200).json({ autor });
             } else {
-                res.status(404).send({ message: "Id de Autor não encontrado" });
+                next(new NaoEncontrado("ID do autor não localizado"));
             }
         } catch (error) {
             next(error);

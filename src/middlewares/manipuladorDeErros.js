@@ -1,21 +1,24 @@
 import mongoose from "mongoose";
+import ErroBase from "../errors/ErroBase.js";
+import RequisicaoIncorreta from "../errors/RequisicaoIncorreta.js";
+import ValidacaoIncorreta from "../errors/ValidacaoIncorreta.js";
+import NaoEncontrado from "../errors/NaoEncontrado.js";
 
 // eslint-disable-next-line no-unused-vars
 function manipuladorDeErros(error, req, res, next) {
     console.log(error);
 
     if (error instanceof mongoose.Error.CastError) {
-        res.status(400).json({ message: "Um ou mais dados informados estão incorretos" });
+        new RequisicaoIncorreta().enviarResposta(res);
     }
     else if (error instanceof mongoose.Error.ValidationError) {
-        const mensagemDeErro = Object.values(error.errors)
-        .map(error => error.message)
-        .join("; ");
-
-        res.status(400).json({ message: `Ocorreu um erro na validação de dados: ${mensagemDeErro}` })
+        new ValidacaoIncorreta(error).enviarResposta(res);
+    }
+    else if (error instanceof NaoEncontrado) {
+        error.enviarResposta(res);
     }
     else {
-        res.status(500).json({ message: "Erro interno de servidor" });
+        new ErroBase().enviarResposta(res);
     }
 }
 
