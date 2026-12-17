@@ -72,14 +72,16 @@ class LivroController {
 
   static async listarLivrosPorFiltro(req, res, next) {
     try {
-      const {editora, titulo} = req.query;
+      const {editora, titulo, minPaginas, maxPaginas} = req.query;
 
       const busca = {};
 
       const regex = new RegExp(titulo, "i");
-
+      
       if(editora) busca.editora = editora;
       if(titulo) busca.titulo = regex;
+      if(minPaginas) busca.paginas = { $gte: minPaginas };
+      if(maxPaginas) busca.paginas = { ...busca.paginas, $lte: maxPaginas }
 
       const livrosPorFiltro = await livroModel.find(busca);
       res.status(200).json(livrosPorFiltro);
