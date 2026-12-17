@@ -1,4 +1,5 @@
-import livroModel from "../models/Livros.js";
+import NaoEncontrado from "../errors/NaoEncontrado.js";
+import { livroModel } from "../models/index.js";
 
 class LivroController {
   static async listarLivros(req, res, next) {
@@ -21,7 +22,7 @@ class LivroController {
       if (livroEncontradoPorId !== null) {
         res.status(200).json(livroEncontradoPorId);
       } else {
-        res.status(404).json({ message: "Id de livro não encontrado" })
+        next(new NaoEncontrado("ID do livro não localizado"));
       }
     } catch (error) {
       next(error);
@@ -32,7 +33,6 @@ class LivroController {
     try {
       let livro = new livroModel(req.body);
       const livroResultado = await livro.save();
-
       res.status(201).send(livroResultado);
     }
     catch (error) {
@@ -43,8 +43,13 @@ class LivroController {
   static async atualizarLivros(req, res, next) {
     try {
       const id = req.params.id;
-      await livroModel.findByIdAndUpdate(id, req.body);
-      res.status(200).json({ message: "livro atualizado com sucesso" });
+      const livroResultado = await livroModel.findByIdAndUpdate(id, req.body);
+
+      if(livroResultado !== null) {
+        res.status(200).json({ message: "livro atualizado com sucesso" });
+      } else {
+        next(new NaoEncontrado("ID do livro não localizado"));
+      }
     } catch (error) {
       next(error);
     }
@@ -53,19 +58,31 @@ class LivroController {
   static async exclusãoLivros(req, res, next) {
     try {
       const id = req.params.id;
-      await livroModel.findByIdAndDelete(id);
-      res.status(200).json({ message: "livro excluído com sucesso!" });
+      const livroResultado = await livroModel.findByIdAndDelete(id);
+            
+      if(livroResultado !== null) {
+        res.status(200).json({ message: "livro excluído com sucesso" });
+      } else {
+        next(new NaoEncontrado("ID do livro não localizado"));
+      }
     } catch (error) {
       next(error);
     }
   }
 
-  static async listarLivrosPorEditora(req, res, next) {
-    const editora = req.query.editora;
-
+  static async listarLivrosPorFiltro(req, res, next) {
     try {
-      const livrosPorEditora = await livroModel.find({ editora: editora });
-      res.status(200).json(livrosPorEditora);
+      const {editora, titulo} = req.query;
+
+      const busca = {};
+
+      const regex = new RegExp(titulo, "i");
+
+      if(editora) busca.editora = editora;
+      if(titulo) busca.titulo = regex;
+
+      const livrosPorFiltro = await livroModel.find(busca);
+      res.status(200).json(livrosPorFiltro);
     } catch (error) {
       next(error);
     }

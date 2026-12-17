@@ -5,7 +5,7 @@ const routes = express.Router();
 
 routes.get("/livros", LivroController.listarLivros);
 
-routes.get("/livros/search", LivroController.listarLivrosPorEditora);
+routes.get("/livros/search", LivroController.listarLivrosPorFiltro);
 
 routes.get("/livros/:id", LivroController.listarLivro);
 

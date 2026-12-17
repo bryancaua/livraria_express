@@ -1,5 +1,5 @@
 import NaoEncontrado from "../errors/NaoEncontrado.js";
-import { autorModel } from "../models/Autores.js";
+import { autorModel } from "../models/index.js";
 
 class AutorController {
 
@@ -38,8 +38,13 @@ class AutorController {
     static async atualizarAutor(req, res, next) {
         try {
             const id = req.params.id;
-            await autorModel.findByIdAndUpdate(id, req.body);
-            res.status(200).json({ message: "autor atualizado com sucesso" });
+            const autor = await autorModel.findByIdAndUpdate(id, req.body);
+
+            if (autor !== null) {
+                res.status(200).json({ message: "autor atualizado com sucesso" });
+            } else {
+                next(new NaoEncontrado("Não foi possível encontrar o ID do autor informado"));
+            }
         } catch (error) {
             next(error);
         }
@@ -48,8 +53,13 @@ class AutorController {
     static async exclusãoAutor(req, res, next) {
         try {
             const id = req.params.id;
-            await autorModel.findByIdAndDelete(id);
-            res.status(200).json({ message: "autor excluído com sucesso!" });
+            const autor = await autorModel.findByIdAndDelete(id, req.body);
+
+            if (autor !== null) {
+                res.status(200).json({ message: "autor excluído com sucesso" });
+            } else {
+                next(new NaoEncontrado("Não foi possível encontrar o ID do autor informado"));
+            }
         } catch (error) {
             next(error);
         }
