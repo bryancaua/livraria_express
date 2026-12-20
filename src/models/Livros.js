@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongooseAutoPopulate from "mongoose-autopopulate";
 
 const livroSchema = new mongoose.Schema({
     id: { type: mongoose.Schema.Types.ObjectId },
@@ -27,11 +28,14 @@ const livroSchema = new mongoose.Schema({
     autor: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "autores",
-        required: [true, "O(A) autor(a) é necessário(a)"]
+        required: [true, "O(A) autor(a) é necessário(a)"],
+        autopopulate: true
     }
 
 }, { versionKey: false });
 
+
+livroSchema.plugin(mongooseAutoPopulate);
 const livroModel = mongoose.model("livros", livroSchema);
 
 export default livroModel;

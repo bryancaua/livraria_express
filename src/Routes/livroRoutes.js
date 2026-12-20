@@ -1,11 +1,12 @@
 import express from "express";
 import LivroController from "../Controllers/controleLivros.js";
+import paginarRotas from "../middlewares/paginar.js";
 
 const routes = express.Router();
 
-routes.get("/livros", LivroController.listarLivros);
+routes.get("/livros", LivroController.listarLivros, paginarRotas);
 
-routes.get("/livros/search", LivroController.listarLivrosPorFiltro);
+routes.get("/livros/search", LivroController.listarLivrosPorFiltro, paginarRotas);
 
 routes.get("/livros/:id", LivroController.listarLivro);
 

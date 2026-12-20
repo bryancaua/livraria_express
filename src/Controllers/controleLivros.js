@@ -1,14 +1,15 @@
 import NaoEncontrado from "../errors/NaoEncontrado.js";
-import { livroModel } from "../models/index.js";
+
+import { autorModel, livroModel } from "../models/index.js";
 
 class LivroController {
+
   static async listarLivros(req, res, next) {
     try {
-      const listaLivros = await livroModel.find({})
-      .populate('autor', 'nome nacionalidade') 
-      .exec();
-      
-      res.status(200).json({ listaLivros });
+      const buscarLivros = livroModel.find();
+      req.resultado = buscarLivros;
+
+      next();
     } catch (error) {
       next(error);
     }
@@ -45,7 +46,7 @@ class LivroController {
       const id = req.params.id;
       const livroResultado = await livroModel.findByIdAndUpdate(id, req.body);
 
-      if(livroResultado !== null) {
+      if (livroResultado !== null) {
         res.status(200).json({ message: "livro atualizado com sucesso" });
       } else {
         next(new NaoEncontrado("ID do livro não localizado"));
@@ -59,11 +60,11 @@ class LivroController {
     try {
       const id = req.params.id;
       const livroResultado = await livroModel.findByIdAndDelete(id);
-            
-      if(livroResultado !== null) {
+
+      if (livroResultado !== null) {
         res.status(200).json({ message: "livro excluído com sucesso" });
       } else {
-        next(new NaoEncontrado("ID do livro não localizado"));
+        next(new NaoEncontrado("ID do livro não encontrado"));
       }
     } catch (error) {
       next(error);
@@ -72,23 +73,43 @@ class LivroController {
 
   static async listarLivrosPorFiltro(req, res, next) {
     try {
-      const {editora, titulo, minPaginas, maxPaginas} = req.query;
+      const busca = await processaBusca(req.query);
 
-      const busca = {};
+      if (busca !== null) {
+        const livrosPorFiltro = livroModel.find(busca);
+        req.resultado = livrosPorFiltro;
 
-      const regex = new RegExp(titulo, "i");
-      
-      if(editora) busca.editora = editora;
-      if(titulo) busca.titulo = regex;
-      if(minPaginas) busca.paginas = { $gte: minPaginas };
-      if(maxPaginas) busca.paginas = { ...busca.paginas, $lte: maxPaginas }
-
-      const livrosPorFiltro = await livroModel.find(busca);
-      res.status(200).json(livrosPorFiltro);
+        next();
+      } else {
+        res.status(200).send([]);
+      }
     } catch (error) {
       next(error);
     }
   }
+}
+
+async function processaBusca(parametros) {
+  const { editora, titulo, minPaginas, maxPaginas, nomeAutor } = parametros;
+
+  let busca = {};
+
+  if (editora) busca.editora = editora;
+  if (titulo) busca.titulo = { $regex: titulo, $options: "i" };
+  if (minPaginas) busca.minPaginas = { $gte: minPaginas };
+  if (maxPaginas) busca.maxPaginas = { ...busca.maxPaginas, $lte: maxPaginas };
+
+  if (nomeAutor) {
+    let autor = await autorModel.findOne({ nome: nomeAutor });
+
+    if (autor !== null) {
+      busca.autor = autor._id;
+    } else {
+      busca.autor = null;
+    }
+  }
+
+  return busca;
 }
 
 export default LivroController;

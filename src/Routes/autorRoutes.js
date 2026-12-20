@@ -1,9 +1,10 @@
 import express from "express";
 import AutorController from "../Controllers/controleAutores.js";
+import paginarRotas from "../middlewares/paginar.js";
 
 const autoresRoutes = express.Router();
 
-autoresRoutes.get("/autores", AutorController.listarAutores);
+autoresRoutes.get("/autores", AutorController.listarAutores, paginarRotas);
 
 autoresRoutes.get("/autores/:id", AutorController.listarAutor);
 

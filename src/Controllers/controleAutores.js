@@ -5,8 +5,10 @@ class AutorController {
 
     static async listarAutores(req, res, next) {
         try {
-            const listaAutores = await autorModel.find();
-            res.status(200).json({ listaAutores });
+            const listaAutores = autorModel.find();
+            req.resultado = listaAutores;
+
+            next();
         } catch (error) {
             next(error);
         }
